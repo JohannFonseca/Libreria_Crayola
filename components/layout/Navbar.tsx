@@ -21,12 +21,16 @@ export const Navbar = () => {
     if (path === '/') {
       return pathname === '/';
     }
+    if (path.includes('?')) {
+      return false;
+    }
     return pathname?.startsWith(path);
   };
 
   const navLinks = [
     { label: 'Inicio', path: '/' },
     { label: 'Catálogo', path: '/catalog' },
+    { label: 'Empresarial', path: '/catalog?grupo=empresas' },
   ];
 
   // Auto focus when search opens

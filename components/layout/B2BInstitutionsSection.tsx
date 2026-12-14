@@ -110,7 +110,7 @@ export function B2BInstitutionsSection() {
             </div>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
-            <Link href="/catalog" className="w-full sm:w-auto">
+            <Link href="/catalog?grupo=empresas" className="w-full sm:w-auto">
               <Button className="w-full sm:w-auto h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold gap-2">
                 <Printer className="h-4 w-4" />
                 Ir al Catálogo &amp; Cotizador

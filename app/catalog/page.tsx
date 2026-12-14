@@ -25,11 +25,17 @@ function CatalogContent() {
   const categoryParam = searchParams.get('category');
   const searchParam = searchParams.get('search');
   const brandIdParam = searchParams.get('brandId');
+  const grupoParam = searchParams.get('grupo');
+
+  const validGrupos = ['regalos', 'arte', 'escolar', 'empresas'] as const;
+  const initialGrupo = validGrupos.includes(grupoParam as any)
+    ? (grupoParam as 'regalos' | 'arte' | 'escolar' | 'empresas')
+    : 'todos';
 
   const [searchTerm, setSearchTerm] = useState(searchParam || '');
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || 'Todas');
   const [selectedBrandId, setSelectedBrandId] = useState<string>(brandIdParam || '');
-  const [quickGroup, setQuickGroup] = useState<'todos' | 'regalos' | 'arte' | 'escolar' | 'empresas'>('todos');
+  const [quickGroup, setQuickGroup] = useState<'todos' | 'regalos' | 'arte' | 'escolar' | 'empresas'>(initialGrupo);
   const [onlyFeatured, setOnlyFeatured] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'destacados' | 'precio-asc' | 'precio-desc' | 'nombre-asc'>('destacados');
 
@@ -71,7 +77,11 @@ function CatalogContent() {
     if (categoryParam) setSelectedCategory(categoryParam);
     if (searchParam) setSearchTerm(searchParam);
     if (brandIdParam) setSelectedBrandId(brandIdParam);
-  }, [categoryParam, searchParam, brandIdParam]);
+    if (grupoParam && ['regalos', 'arte', 'escolar', 'empresas'].includes(grupoParam)) {
+      setQuickGroup(grupoParam as 'regalos' | 'arte' | 'escolar' | 'empresas');
+      setSelectedCategory('Todas');
+    }
+  }, [categoryParam, searchParam, brandIdParam, grupoParam]);
 
   const categoriesList = useMemo(() => {
     const cats = new Set(products.map(p => p.categories?.name).filter(Boolean));
