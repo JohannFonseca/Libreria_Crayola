@@ -11,6 +11,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { LocationsSection } from '@/components/layout/LocationsSection';
 import { BrandsSection } from '@/components/layout/BrandsSection';
 import { HeroCarousel } from '@/components/layout/HeroCarousel';
+import { SeasonalCombosSection } from '@/components/layout/SeasonalCombosSection';
+import { B2BInstitutionsSection } from '@/components/layout/B2BInstitutionsSection';
 import { ProductDetail } from '@/components/catalog/ProductDetail';
 import { FeaturedSection } from '@/components/catalog/FeaturedSection';
 import { supabase } from '@/lib/supabaseClient';
@@ -196,6 +198,12 @@ export default function HomePage() {
           </div>
         </section>
       )}
+
+      {/* Combos de Temporada y Ofertas Especiales */}
+      <SeasonalCombosSection />
+
+      {/* Proveeduría B2B para Empresas, Hoteles y Colegios */}
+      <B2BInstitutionsSection />
 
       {/* Brands Section */}
       <BrandsSection 
