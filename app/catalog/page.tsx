@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, Suspense } from 'react';
-import { Search, X, Sparkles, ArrowUpDown, Tag, ChevronDown, Check } from 'lucide-react';
+import { Search, X, Sparkles, ArrowUpDown, Tag, ChevronDown, Check, Camera, Gift, Palette, GraduationCap, Building2, MessageCircle } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { ProductCard } from '@/components/catalog/ProductCard';
 import { ProductDetail } from '@/components/catalog/ProductDetail';
@@ -29,6 +29,7 @@ function CatalogContent() {
   const [searchTerm, setSearchTerm] = useState(searchParam || '');
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryParam || 'Todas');
   const [selectedBrandId, setSelectedBrandId] = useState<string>(brandIdParam || '');
+  const [quickGroup, setQuickGroup] = useState<'todos' | 'regalos' | 'arte' | 'escolar' | 'empresas'>('todos');
   const [onlyFeatured, setOnlyFeatured] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'destacados' | 'precio-asc' | 'precio-desc' | 'nombre-asc'>('destacados');
 
@@ -117,9 +118,23 @@ function CatalogContent() {
         return false;
       }
 
+      if (quickGroup !== 'todos') {
+        const catNorm = normalizeText(p.categories?.name || '');
+        const nameNorm = normalizeText(p.name || '');
+        if (quickGroup === 'regalos') {
+          if (!/juguete|juego|bloque|agenda|didactico/.test(catNorm + ' ' + nameNorm)) return false;
+        } else if (quickGroup === 'arte') {
+          if (!/arte|color|marcador|pintura|acuarela|manualidad|cartulina|cray|tempera|pincel|lienzo/.test(catNorm + ' ' + nameNorm)) return false;
+        } else if (quickGroup === 'escolar') {
+          if (!/escolar|mochila|cartuchera|cuaderno|boligrafo|lapiz|lonchera|salveque|util|goma|borrador|tajador/.test(catNorm + ' ' + nameNorm)) return false;
+        } else if (quickGroup === 'empresas') {
+          if (p.tipo_cliente !== 'empresa' && !/oficina|papel|impresor|tinta|sobre|folder|higiene|termico|resma|archivador/.test(catNorm + ' ' + nameNorm)) return false;
+        }
+      }
+
       return true;
     });
-  }, [products, searchTerm, selectedCategory, selectedBrandId, onlyFeatured, brands]);
+  }, [products, searchTerm, selectedCategory, selectedBrandId, onlyFeatured, quickGroup, brands]);
 
   const sortedProducts = useMemo(() => {
     const list = [...filteredProducts];
@@ -148,6 +163,7 @@ function CatalogContent() {
     setSearchTerm('');
     setSelectedCategory('Todas');
     setSelectedBrandId('');
+    setQuickGroup('todos');
     setOnlyFeatured(false);
     setVisibleCount(32);
   };
@@ -163,7 +179,7 @@ function CatalogContent() {
     setSelectedProduct(product);
   };
 
-  const hasActiveFilters = selectedCategory !== 'Todas' || selectedBrandId || onlyFeatured || searchTerm;
+  const hasActiveFilters = selectedCategory !== 'Todas' || selectedBrandId || onlyFeatured || quickGroup !== 'todos' || searchTerm;
 
   return (
     <div className="min-h-screen bg-[#fafafc] pb-24">
@@ -204,6 +220,74 @@ function CatalogContent() {
                 </button>
               )}
             </div>
+          </div>
+
+          {/* Quick-Action Banner: Cotizar Lista Escolar por Foto */}
+          <div className="mb-5 rounded-2xl bg-neutral-950 text-white p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+            <div className="flex items-start sm:items-center gap-3.5">
+              <div className="h-11 w-11 rounded-xl bg-primary/20 text-primary flex items-center justify-center shrink-0">
+                <Camera className="h-5 w-5" />
+              </div>
+              <div>
+                <div className="text-sm sm:text-base font-black leading-tight">
+                  ¿Tenés lista escolar o pedido de empresa? Envianos una foto
+                </div>
+                <p className="text-xs text-neutral-400 mt-0.5">
+                  Te la cotizamos en minutos y la dejamos lista para retirar sin hacer fila en Liberia o Bagaces.
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <a
+                href={`https://wa.me/50684466444?text=${encodeURIComponent('Hola Librería Crayola Liberia, quiero enviarles una foto de mi lista escolar / pedido para cotizar.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-white text-xs font-black transition-colors"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Lista a Liberia
+              </a>
+              <a
+                href={`https://wa.me/50686179090?text=${encodeURIComponent('Hola Librería Crayola Bagaces, quiero enviarles una foto de mi lista escolar / pedido para cotizar.')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition-colors"
+              >
+                <MessageCircle className="h-3.5 w-3.5" />
+                Lista a Bagaces
+              </a>
+            </div>
+          </div>
+
+          {/* 4 Quick-Access Group Pills */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4">
+            {[
+              { id: 'regalos' as const, label: 'Regalos & Juegos', icon: Gift, activeCls: 'bg-rose-600 text-white border-rose-600' },
+              { id: 'arte' as const, label: 'Arte & Colores', icon: Palette, activeCls: 'bg-amber-600 text-white border-amber-600' },
+              { id: 'escolar' as const, label: 'Escolar & Mochilas', icon: GraduationCap, activeCls: 'bg-blue-600 text-white border-blue-600' },
+              { id: 'empresas' as const, label: 'Empresas & Oficina', icon: Building2, activeCls: 'bg-emerald-700 text-white border-emerald-700' },
+            ].map((grp) => {
+              const Icon = grp.icon;
+              const isActive = quickGroup === grp.id;
+              return (
+                <button
+                  key={grp.id}
+                  onClick={() => {
+                    setQuickGroup(isActive ? 'todos' : grp.id);
+                    setSelectedCategory('Todas');
+                    setVisibleCount(32);
+                  }}
+                  className={`flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl border text-xs font-extrabold transition-all ${
+                    isActive
+                      ? `${grp.activeCls} shadow-md`
+                      : 'bg-neutral-50 hover:bg-neutral-100 text-neutral-800 border-neutral-200/80'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{grp.label}</span>
+                </button>
+              );
+            })}
           </div>
 
           {/* Clean Category Pills & Brand Selector */}
