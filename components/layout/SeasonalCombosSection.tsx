@@ -1,116 +1,100 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
-import { Sparkles, Palette, MessageCircle, Flame, Heart, BookOpen, PenTool, Calendar, Backpack } from 'lucide-react';
-
-interface ComboItem {
-  id: string;
-  badge: string;
-  badgeColor: string;
-  title: string;
-  subtitle: string;
-  tagPrice: string;
-  items: string[];
-  icon: React.ComponentType<{ className?: string }>;
-  waMessage: string;
-}
-
-const COMBOS: ComboItem[] = [
-  {
-    id: 'arte-yplus-pro',
-    badge: '13% OFF · Stock Real',
-    badgeColor: 'bg-amber-500/10 text-amber-700 border-amber-200',
-    title: 'Combo Arte Y-PLUS+ Pro',
-    subtitle: 'Set completo de colores triangulares + marcador permanente de pintura',
-    tagPrice: '₡5,100 (antes ₡5,850)',
-    items: [
-      '1 Caja Lápices de Color Y-PLUS+ Rainbow 12 colores',
-      '1 Caja Lápices de Color Y-PLUS+ Rainbow 24 colores',
-      '1 Marcador de Pintura Permanente Artline 400XF',
-    ],
-    icon: Palette,
-    waMessage: 'Hola Librería Crayola, ya los sigo en redes y quiero apartar el Combo Arte Y-PLUS+ Pro de ₡5,100.',
-  },
-  {
-    id: 'cartuchera-sablon-equipada',
-    badge: '14% OFF · Entrada a Clases',
-    badgeColor: 'bg-blue-500/10 text-blue-700 border-blue-200',
-    title: 'Combo Cartuchera Sablón Equipada',
-    subtitle: 'Cartuchera plástica grande articulada lista para escuela o cole',
-    tagPrice: '₡4,750 (antes ₡5,500)',
-    items: [
-      '1 Cartuchera Plástica Grande Articulada c/División Sablón',
-      '1 Caja Lápices de Color Y-PLUS+ Rainbow 12 colores',
-      '3 Bolígrafos Faber-Castell 062 (Negro, Azul y Rojo)',
-    ],
-    icon: Backpack,
-    waMessage: 'Hola Librería Crayola, ya los sigo en redes y quiero apartar el Combo Cartuchera Sablón Equipada de ₡4,750.',
-  },
-  {
-    id: 'escritura-pro-cajas',
-    badge: '12% OFF · Oficina y Estudio',
-    badgeColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-200',
-    title: 'Combo Escritura Pro (Cajas)',
-    subtitle: '3 cajas completas de bolígrafos + marcador Artline permanente',
-    tagPrice: '₡7,900 (antes ₡9,000)',
-    items: [
-      '1 Caja de 12 Bolígrafos Bic Cristal Azul + 1 Caja de 12 Bic Cristal Negro',
-      '1 Caja de 12 Bolígrafos Faber-Castell 062 Fino Negro',
-      '1 Marcador de Pintura Permanente Artline 400XF',
-    ],
-    icon: PenTool,
-    waMessage: 'Hola Librería Crayola, ya los sigo en redes y quiero apartar el Combo Escritura Pro (Cajas) de ₡7,900.',
-  },
-  {
-    id: 'liquidacion-agenda-mickey',
-    badge: '36% OFF · Liquidación',
-    badgeColor: 'bg-rose-500/10 text-rose-600 border-rose-200',
-    title: 'Combo Agenda 2026 Mickey + Arte',
-    subtitle: 'Liquidación de últimas unidades con más de ₡7,750 de ahorro',
-    tagPrice: '₡13,500 (antes ₡21,250)',
-    items: [
-      '1 Agenda 2026 Mooving 14×20 Mickey & Friends (pasta dura)',
-      '1 Caja Lápices de Color Y-PLUS+ Rainbow 12 colores',
-      '1 Marcador de Pintura Permanente Artline 400XF',
-    ],
-    icon: Calendar,
-    waMessage: 'Hola Librería Crayola, ya los sigo en redes y quiero apartar el Combo Liquidación Agenda Mickey de ₡13,500.',
-  },
-];
+import {
+  MessageCircle,
+  BookOpen,
+  ClipboardList,
+  Camera,
+  CheckCircle2,
+  MapPin,
+  ArrowRight,
+  Palette,
+  Briefcase,
+  Sparkles,
+} from 'lucide-react';
 
 const WA_CUADERNOS_MSG = encodeURIComponent(
   'Hola Librería Crayola, quiero apartar la promo de 4 Cuadernos Cosidos El Líder (Rojo, Azul, Verde y Amarillo) por ₡1,950 IVI.'
 );
 
+const WA_LISTA_MSG = encodeURIComponent(
+  'Hola Librería Crayola, les voy a enviar la foto de mi lista escolar 2027 para que por favor me ayuden a cotizarla.'
+);
+
 const WA_LIBERIA = '50684466444';
 const WA_BAGACES = '50686179090';
 
+const STORE_HIGHLIGHTS = [
+  {
+    title: 'Cuadernos 2027',
+    desc: 'Foroni, Scribe, Tilibra, Animativa, Norma, El Líder y Conquistador en cosidos, espiral y tapa dura.',
+    tag: 'Variedad de portadas',
+    href: '/catalog?search=cuaderno',
+    icon: BookOpen,
+    accent: 'border-t-[#0077C8]',
+    iconBg: 'bg-[#0077C8]/10 text-[#0077C8]',
+  },
+  {
+    title: 'Colores y Marcadores',
+    desc: 'Y-PLUS+, Prismacolor, Faber-Castell, Norma, Carioca, Crayola y BIC para escuela y arte.',
+    tag: 'Stock en sucursal',
+    href: '/catalog?search=color',
+    icon: Palette,
+    accent: 'border-t-[#D9007B]',
+    iconBg: 'bg-[#D9007B]/10 text-[#D9007B]',
+  },
+  {
+    title: 'Agendas 2027 y Oficina',
+    desc: 'Agendas ejecutivas 2027, tintas originales Epson, gaveteros y suministros para empresas.',
+    tag: 'Liberia y Bagaces',
+    href: '/catalog?search=agenda',
+    icon: Briefcase,
+    accent: 'border-t-[#84BD00]',
+    iconBg: 'bg-[#84BD00]/15 text-[#4d7c0f]',
+  },
+];
+
 export function SeasonalCombosSection() {
   return (
-    <section id="combos-temporada" className="py-20 bg-gradient-to-b from-neutral-50 to-white border-b border-neutral-100">
+    <section
+      id="temporada-escolar"
+      className="relative py-20 bg-gradient-to-b from-neutral-50 to-white border-b border-neutral-100"
+    >
+      {/* Official 5-color Librería Crayola brand bar */}
+      <div className="absolute top-0 inset-x-0 h-1.5 grid grid-cols-5">
+        <div className="bg-[#D9007B]" />
+        <div className="bg-[#E11D24]" />
+        <div className="bg-[#FACC15]" />
+        <div className="bg-[#0077C8]" />
+        <div className="bg-[#84BD00]" />
+      </div>
+
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
           <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 text-xs font-black text-primary uppercase tracking-[0.2em] mb-2">
-              <Flame className="h-3.5 w-3.5" />
-              Combos Especiales de Temporada
+            <span className="inline-flex items-center gap-1.5 text-xs font-black text-[#0077C8] uppercase tracking-[0.2em] mb-2">
+              <Sparkles className="h-3.5 w-3.5" />
+              Temporada Escolar 2027
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-neutral-900 tracking-tight">
-              Combos Crayola con Descuento Exclusivo
+              Listos para el Regreso a Clases en Tienda Física
             </h2>
             <p className="mt-2 text-neutral-500 text-sm sm:text-base font-medium">
-              Regalos navideños, arte profesional y packs equipados disponibles en <strong>Liberia</strong> y <strong>Bagaces</strong>.
+              Encontrá tus útiles directo en nuestras sucursales de <strong>Liberia</strong> y{' '}
+              <strong>Bagaces</strong>, o mandanos tu lista escolar por WhatsApp y te la cotizamos.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-primary/10 border border-primary/20 text-primary text-xs sm:text-sm font-bold">
-            <Heart className="h-4 w-4 shrink-0 fill-primary" />
-            <span>Descuentos válidos al seguirnos en Instagram o Facebook</span>
+          <div className="inline-flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-[#0C2340] text-white text-xs sm:text-sm font-bold shadow-sm">
+            <MapPin className="h-4 w-4 shrink-0 text-[#FACC15]" />
+            <span>Tienda física en Liberia y Bagaces · Precios IVI</span>
           </div>
         </div>
 
-        {/* Promo Estrella Destacada: 4 Cuadernos El Líder por ₡1,950 IVI */}
+        {/* Promo Estrella Oficial: 4 Cuadernos El Líder por ₡1,950 IVI */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -189,73 +173,114 @@ export function SeasonalCombosSection() {
           </div>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {COMBOS.map((combo, idx) => {
-            const Icon = combo.icon;
-            const encoded = encodeURIComponent(combo.waMessage);
+        {/* Nuevo Módulo: Cotizá tu Lista Escolar por WhatsApp */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.45, delay: 0.08 }}
+          className="mb-10 rounded-3xl bg-[#0C2340] text-white p-7 sm:p-10 shadow-xl relative overflow-hidden"
+        >
+          <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <div className="lg:col-span-7 space-y-4">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-[#FACC15] text-[#0C2340] text-xs font-black uppercase tracking-wider">
+                <ClipboardList className="h-3.5 w-3.5" />
+                Servicio Rápido · Sin Filas
+              </span>
+              <h3 className="text-2xl sm:text-3xl font-black tracking-tight leading-tight">
+                ¿Ya tenés tu lista escolar?{' '}
+                <span className="text-[#FACC15]">Envianos la foto por WhatsApp</span>
+              </h3>
+              <p className="text-slate-300 text-sm sm:text-base font-medium leading-relaxed">
+                Ahorrá tiempo: mandanos una foto clara de la lista de escuela o colegio, te enviamos la cotización con precios IVI y te la dejamos lista para retirar en sucursal.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5 flex items-start gap-2.5">
+                  <Camera className="h-5 w-5 text-[#FACC15] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-black text-white">1. Tomale foto</div>
+                    <div className="text-[11px] text-slate-300 mt-0.5">A la lista completa de útiles</div>
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5 flex items-start gap-2.5">
+                  <MessageCircle className="h-5 w-5 text-[#84BD00] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-black text-white">2. Enviala al chat</div>
+                    <div className="text-[11px] text-slate-300 mt-0.5">Elegí Liberia o Bagaces</div>
+                  </div>
+                </div>
+                <div className="rounded-2xl bg-white/10 border border-white/15 p-3.5 flex items-start gap-2.5">
+                  <CheckCircle2 className="h-5 w-5 text-[#38BDF8] shrink-0 mt-0.5" />
+                  <div>
+                    <div className="text-xs font-black text-white">3. Retirá sin filas</div>
+                    <div className="text-[11px] text-slate-300 mt-0.5">Te cotizamos y te la apartamos</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 flex flex-col gap-3">
+              <a
+                href={`https://wa.me/${WA_LIBERIA}?text=${WA_LISTA_MSG}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-[#84BD00] hover:bg-[#76aa00] text-[#0C2340] text-sm sm:text-base font-black transition-colors shadow-lg"
+              >
+                <MessageCircle className="h-5 w-5" />
+                Enviar Lista a Liberia (8446-6444)
+              </a>
+              <a
+                href={`https://wa.me/${WA_BAGACES}?text=${WA_LISTA_MSG}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-white/12 hover:bg-white/20 border border-white/25 text-white text-sm sm:text-base font-bold transition-colors"
+              >
+                <MessageCircle className="h-5 w-5 text-[#FACC15]" />
+                Enviar Lista a Bagaces (8617-9090)
+              </a>
+              <p className="text-center text-xs text-slate-400 font-medium">
+                Horario: L–V 8:00 a.m. – 6:00 p.m. · Sáb 8:00 a.m. – 5:00 p.m.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Accesos Rápidos por Categoría (Productos Individuales en Tienda Física) */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {STORE_HIGHLIGHTS.map((item, idx) => {
+            const Icon = item.icon;
             return (
               <motion.div
-                key={combo.id}
-                initial={{ opacity: 0, y: 18 }}
+                key={item.title}
+                initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ duration: 0.45, delay: idx * 0.08 }}
-                className="group bg-white rounded-3xl border border-neutral-200/80 p-7 shadow-sm hover:shadow-xl hover:border-primary/30 transition-all duration-300 flex flex-col justify-between"
+                transition={{ duration: 0.4, delay: idx * 0.08 }}
+                className={`group bg-white rounded-3xl border border-neutral-200/80 border-t-4 ${item.accent} p-7 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between`}
               >
                 <div>
-                  <div className="flex items-start justify-between gap-4 mb-4">
-                    <span className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border ${combo.badgeColor}`}>
-                      {combo.badge}
+                  <div className="flex items-center justify-between gap-3 mb-4">
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-neutral-100 text-neutral-700">
+                      {item.tag}
                     </span>
-                    <div className="h-11 w-11 rounded-2xl bg-neutral-50 border border-neutral-100 flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-white transition-colors">
+                    <div className={`h-11 w-11 rounded-2xl flex items-center justify-center ${item.iconBg}`}>
                       <Icon className="h-5 w-5" />
                     </div>
                   </div>
-
-                  <h3 className="text-xl font-black text-neutral-900 mb-1">{combo.title}</h3>
-                  <p className="text-sm text-neutral-500 font-medium mb-4">{combo.subtitle}</p>
-
-                  <div className="mb-5 pb-4 border-b border-neutral-100">
-                    <span className="inline-flex items-center px-3 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-black">
-                      {combo.tagPrice}
-                    </span>
-                  </div>
-
-                  <ul className="space-y-2 mb-6">
-                    {combo.items.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-sm text-neutral-700">
-                        <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <h3 className="text-xl font-black text-neutral-900 mb-2">{item.title}</h3>
+                  <p className="text-sm text-neutral-500 font-medium leading-relaxed mb-6">
+                    {item.desc}
+                  </p>
                 </div>
 
-                <div className="pt-4 border-t border-neutral-100 space-y-2.5">
-                  <div className="text-[11px] font-bold text-neutral-500">
-                    Muestra que nos sigues en IG o FB al retirar · Válido hasta agotar existencias
-                  </div>
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <a
-                      href={`https://wa.me/${WA_LIBERIA}?text=${encoded}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-neutral-900 hover:bg-primary text-white text-xs font-bold transition-colors"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      Pedir en Liberia
-                    </a>
-                    <a
-                      href={`https://wa.me/${WA_BAGACES}?text=${encoded}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-neutral-100 hover:bg-neutral-200 text-neutral-900 text-xs font-bold transition-colors"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5" />
-                      Pedir en Bagaces
-                    </a>
-                  </div>
-                </div>
+                <Link
+                  href={item.href}
+                  className="inline-flex items-center gap-1.5 text-sm font-black text-[#0077C8] group-hover:text-[#D9007B] transition-colors"
+                >
+                  Ver disponibles en catálogo
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Link>
               </motion.div>
             );
           })}
