@@ -239,8 +239,14 @@ export function SeasonalCombosSection() {
                 <MessageCircle className="h-5 w-5 text-[#FACC15]" />
                 Enviar Lista a Bagaces (8617-9090)
               </a>
-              <p className="text-center text-xs text-slate-400 font-medium">
-                Horario: L–V 8:00 a.m. – 6:00 p.m. · Sáb 8:00 a.m. – 5:00 p.m.
+              <p className="text-center text-xs text-slate-300 font-medium leading-relaxed">
+                <strong>Liberia:</strong> L–V 8am–12md / 1pm–6pm · Sáb hasta 5pm
+                <br />
+                <strong>Bagaces:</strong> L–V 7:30am–6pm (corrido) · Sáb 8am–12md / 1pm–5pm
+                <br />
+                <span className="text-[#FACC15] font-bold">
+                  Año Nuevo: Jueves 31 dic cerramos a mediodía · Volvemos el lunes 4 de enero
+                </span>
               </p>
             </div>
           </div>
