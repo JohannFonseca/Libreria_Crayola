@@ -13,23 +13,39 @@ export const trackEvent = async (productId: string, eventType: 'view_product' | 
 };
 
 export const getAnalyticsStats = async () => {
-  const { data, error } = await supabase.from('analytics').select('event_type');
-  if (error) throw error;
-  
-  const stats = { view: 0, cart: 0, whatsapp: 0 };
-  data.forEach((row) => {
-    if (row.event_type === 'view_product') stats.view++;
-    if (row.event_type === 'add_to_cart') stats.cart++;
-    if (row.event_type === 'send_whatsapp') stats.whatsapp++;
-  });
-  
-  // also get active products count (only visible)
-  const { count: productsCount } = await supabase
-    .from('products')
-    .select('*', { count: 'exact', head: true })
-    .eq('visible_en_web', true);
-  
-  return { ...stats, products: productsCount || 0 };
+  const [
+    { count: viewCount },
+    { count: cartCount },
+    { count: whatsappCount },
+    { count: totalProducts },
+    { count: visibleProducts },
+    { count: featuredProducts },
+    { count: pendingWithPhoto },
+    { count: categoriesCount },
+    { count: brandsCount },
+  ] = await Promise.all([
+    supabase.from('analytics').select('*', { count: 'exact', head: true }).eq('event_type', 'view_product'),
+    supabase.from('analytics').select('*', { count: 'exact', head: true }).eq('event_type', 'add_to_cart'),
+    supabase.from('analytics').select('*', { count: 'exact', head: true }).eq('event_type', 'send_whatsapp'),
+    supabase.from('products').select('*', { count: 'exact', head: true }),
+    supabase.from('products').select('*', { count: 'exact', head: true }).eq('visible_en_web', true),
+    supabase.from('products').select('*', { count: 'exact', head: true }).eq('visible_en_web', true).eq('destacado', true),
+    supabase.from('products').select('*', { count: 'exact', head: true }).eq('visible_en_web', false).not('image_url', 'is', null).neq('image_url', ''),
+    supabase.from('categories').select('*', { count: 'exact', head: true }),
+    supabase.from('brands').select('*', { count: 'exact', head: true }),
+  ]);
+
+  return {
+    view: viewCount || 0,
+    cart: cartCount || 0,
+    whatsapp: whatsappCount || 0,
+    products: visibleProducts || 0,
+    totalProducts: totalProducts || 0,
+    featuredProducts: featuredProducts || 0,
+    pendingWithPhoto: pendingWithPhoto || 0,
+    categoriesCount: categoriesCount || 0,
+    brandsCount: brandsCount || 0,
+  };
 };
 
 export const getPopularProducts = async () => {

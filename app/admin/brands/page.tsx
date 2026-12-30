@@ -243,26 +243,27 @@ export default function AdminBrandsPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase tracking-wider text-neutral-500 mb-2">Logo de la Marca</label>
+                <label className="block text-xs font-black uppercase tracking-wider text-neutral-500 mb-2">Logo de la Marca (URL o ruta local)</label>
                 <div className="space-y-3">
-                  {logoUrl ? (
-                    <div className="relative h-28 w-28 rounded-2xl border border-neutral-200 p-2 bg-neutral-50 flex items-center justify-center group overflow-hidden">
+                  {logoUrl && (
+                    <div className="relative h-24 w-24 rounded-2xl border border-neutral-200 p-2 bg-neutral-50 flex items-center justify-center group overflow-hidden">
                       <img src={logoUrl} alt="Logo Preview" className="max-h-full max-w-full object-contain" />
                       <button
                         type="button"
                         className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center text-white transition-opacity duration-200"
                         onClick={() => setLogoUrl('')}
                       >
-                        <X className="h-6 w-6" />
+                        <X className="h-5 w-5" />
                       </button>
                     </div>
-                  ) : (
-                    <div className="flex flex-col items-center justify-center p-4 border border-dashed border-neutral-300 rounded-2xl bg-neutral-50 text-center">
-                      <Upload className="h-6 w-6 text-neutral-300 mb-1" />
-                      <span className="text-xs font-bold text-neutral-500">Subida de imágenes deshabilitada</span>
-                      <span className="text-[10px] text-amber-600 font-medium mt-0.5">Se alcanzó el límite del servidor. Puedes usar colores representativos.</span>
-                    </div>
                   )}
+                  <input
+                    type="text"
+                    placeholder="Ej. /marcas/faber-castell.png o https://..."
+                    className="w-full rounded-xl border border-neutral-200 px-3.5 py-2.5 text-xs font-mono focus:border-primary focus:outline-none"
+                    value={logoUrl}
+                    onChange={(e) => setLogoUrl(e.target.value)}
+                  />
                 </div>
               </div>
 
@@ -353,7 +354,7 @@ export default function AdminBrandsPage() {
                         </button>
                         <button
                           onClick={() => handleDelete(brand.id)}
-                          className="h-8 w-8 rounded-lg bg-neutral-50 border border-neutral-100 hover:bg-red-50 text-neutral-500 hover:text-red-650 flex items-center justify-center transition-all"
+                          className="h-8 w-8 rounded-lg bg-neutral-50 border border-neutral-100 hover:bg-red-50 text-neutral-500 hover:text-red-600 flex items-center justify-center transition-all"
                           title="Eliminar"
                         >
                           <Trash2 className="h-4 w-4" />

@@ -72,7 +72,7 @@ export const ProductModal = ({ product, categories, brands = [], onClose, onSucc
       onClose();
     } catch (error) {
       console.error('Error saving product:', error);
-      alert('Error al guardar el producto. Asegúrate de que el bucket "products" exista en Supabase.');
+      alert('Error al guardar el producto. Verifica los datos e intenta nuevamente.');
     } finally {
       setLoading(false);
     }
@@ -140,7 +140,7 @@ export const ProductModal = ({ product, categories, brands = [], onClose, onSucc
             {/* Column 2 */}
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-neutral-700 mb-1">Precio de Venta (₡)</label>
+                <label className="block text-xs font-semibold text-neutral-700 mb-1">Precio de Venta (₡ IVI)</label>
                 <input
                   type="number"
                   step="0.01"
@@ -197,7 +197,7 @@ export const ProductModal = ({ product, categories, brands = [], onClose, onSucc
                       </label>
                       <input
                         type="text"
-                        placeholder="Ej. /products/mi-foto.webp o https://..."
+                        placeholder="Ej. /productos/mi-foto.webp o https://..."
                         value={imageUrlInput}
                         onChange={(e) => {
                           setImageUrlInput(e.target.value);
@@ -208,7 +208,7 @@ export const ProductModal = ({ product, categories, brands = [], onClose, onSucc
                     </div>
                   </div>
                   <span className="text-[10px] text-neutral-500 bg-white border border-neutral-200 rounded-lg p-2 leading-relaxed">
-                    💡 Puedes asignar imágenes locales optimizadas de <code className="text-primary font-bold">/products/...</code> o URLs públicas externas directamente.
+                    Podés usar fotos locales optimizadas de <code className="text-primary font-bold">/productos/...</code> o una URL pública externa.
                   </span>
                 </div>
               </div>
@@ -250,7 +250,7 @@ export const ProductModal = ({ product, categories, brands = [], onClose, onSucc
               className="gap-2 min-w-[120px]"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-              {product ? 'Guardar Cambios' : 'Crear Producto (Sin Imagen)'}
+              {product ? 'Guardar Cambios' : 'Crear Producto'}
             </Button>
           </div>
         </form>

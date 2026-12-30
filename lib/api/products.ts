@@ -20,7 +20,7 @@ export const getPublicProducts = async () => {
 export const getAllProductsAdmin = async (
   from = 0, 
   to = 199, 
-  filters: { searchTerm?: string, status?: string, brandId?: string } = {}
+  filters: { searchTerm?: string, status?: string, brandId?: string, categoryId?: string } = {}
 ) => {
   let query = supabase
     .from('products')
@@ -33,8 +33,20 @@ export const getAllProductsAdmin = async (
 
   if (filters.status === 'visibles') {
     query = query.eq('visible_en_web', true);
+  } else if (filters.status === 'pendientes_foto') {
+    query = query.eq('visible_en_web', false).not('image_url', 'is', null).neq('image_url', '');
   } else if (filters.status === 'ocultos') {
     query = query.eq('visible_en_web', false);
+  } else if (filters.status === 'destacados') {
+    query = query.eq('destacado', true);
+  }
+
+  if (filters.categoryId && filters.categoryId !== 'todas') {
+    if (filters.categoryId === 'sin_categoria') {
+      query = query.is('category_id', null);
+    } else {
+      query = query.eq('category_id', filters.categoryId);
+    }
   }
 
   if (filters.brandId && filters.brandId !== 'todas') {
@@ -44,8 +56,6 @@ export const getAllProductsAdmin = async (
       query = query.eq('brand_id', filters.brandId);
     }
   }
-
-
 
   const { data, error, count } = await query
     .order('created_at', { ascending: false })

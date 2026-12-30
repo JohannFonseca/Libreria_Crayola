@@ -3,96 +3,304 @@
 export const dynamic = 'force-dynamic';
 
 import { useEffect, useState } from 'react';
-import { Eye, ShoppingCart, Send, TrendingUp, Package, Users } from 'lucide-react';
-import { Card } from '@/components/ui/Card';
+import Link from 'next/link';
+import {
+  Eye,
+  ShoppingCart,
+  Send,
+  TrendingUp,
+  Package,
+  Users,
+  ImagePlus,
+  Clock,
+  MapPin,
+  ArrowRight,
+  Star,
+  Calendar,
+} from 'lucide-react';
 import { getAnalyticsStats, getPopularProducts, getRecentActivity } from '@/lib/api/analytics';
 
+interface DashboardStats {
+  view: number;
+  cart: number;
+  whatsapp: number;
+  products: number;
+  totalProducts: number;
+  featuredProducts: number;
+  pendingWithPhoto: number;
+  categoriesCount: number;
+  brandsCount: number;
+}
+
 export default function AdminDashboard() {
-  const [statsData, setStatsData] = useState({ view: 0, cart: 0, whatsapp: 0, products: 0 });
+  const [statsData, setStatsData] = useState<DashboardStats>({
+    view: 0,
+    cart: 0,
+    whatsapp: 0,
+    products: 0,
+    totalProducts: 0,
+    featuredProducts: 0,
+    pendingWithPhoto: 0,
+    categoriesCount: 0,
+    brandsCount: 0,
+  });
   const [popular, setPopular] = useState<any[]>([]);
   const [recent, setRecent] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      getAnalyticsStats(),
-      getPopularProducts(),
-      getRecentActivity()
-    ]).then(([s, p, r]) => {
-      setStatsData(s as any);
-      setPopular(p);
-      setRecent(r);
-      setLoading(false);
-    }).catch(console.error);
+    Promise.all([getAnalyticsStats(), getPopularProducts(), getRecentActivity()])
+      .then(([s, p, r]) => {
+        setStatsData(s as DashboardStats);
+        setPopular(p);
+        setRecent(r);
+        setLoading(false);
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+      });
   }, []);
-
-  const stats = [
-    { label: 'Vistas Totales', value: statsData.view, icon: Eye, color: 'text-blue-600', bg: 'from-blue-500/10 to-blue-500/5 border-blue-100/50' },
-    { label: 'Agregados al Carrito', value: statsData.cart, icon: ShoppingCart, color: 'text-purple-600', bg: 'from-purple-500/10 to-purple-500/5 border-purple-100/50' },
-    { label: 'Cotizaciones Iniciadas', value: statsData.whatsapp, icon: Send, color: 'text-emerald-600', bg: 'from-emerald-500/10 to-emerald-500/5 border-emerald-100/50' },
-    { label: 'Productos Activos', value: statsData.products, icon: Package, color: 'text-orange-600', bg: 'from-orange-500/10 to-orange-500/5 border-orange-100/50' },
-  ];
 
   if (loading) {
     return (
-      <div className="flex flex-col items-center justify-center min-h-[50vh] space-y-4">
-        <div className="h-10 w-10 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
-        <p className="text-neutral-400 font-bold text-sm">Cargando datos analíticos...</p>
+      <div className="flex min-h-[55vh] flex-col items-center justify-center space-y-4">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
+        <p className="text-sm font-bold text-neutral-500">Cargando métricas reales del catálogo...</p>
       </div>
     );
   }
 
+  const primaryStats = [
+    {
+      label: 'Visibles en Web',
+      value: statsData.products,
+      sub: `de ${statsData.totalProducts.toLocaleString('es-CR')} en inventario`,
+      icon: Package,
+      accent: 'border-t-[#0077C8]',
+      iconBg: 'bg-[#0077C8]/10 text-[#0077C8]',
+      href: '/admin/products?status=visibles',
+    },
+    {
+      label: 'Listos para Aprobar',
+      value: statsData.pendingWithPhoto,
+      sub: 'Con foto cargada, aún ocultos',
+      icon: ImagePlus,
+      accent: 'border-t-[#D9007B]',
+      iconBg: 'bg-[#D9007B]/10 text-[#D9007B]',
+      href: '/admin/products?status=pendientes_foto',
+    },
+    {
+      label: 'Vistas de Productos',
+      value: statsData.view,
+      sub: `${statsData.cart} agregados al carrito`,
+      icon: Eye,
+      accent: 'border-t-[#84BD00]',
+      iconBg: 'bg-[#84BD00]/15 text-[#5c8600]',
+      href: null,
+    },
+    {
+      label: 'Cotizaciones WhatsApp',
+      value: statsData.whatsapp,
+      sub: `${statsData.featuredProducts} destacados en inicio`,
+      icon: Send,
+      accent: 'border-t-[#FACC15]',
+      iconBg: 'bg-amber-100 text-amber-700',
+      href: null,
+    },
+  ];
+
   return (
-    <div className="space-y-10">
-      <div>
-        <h1 className="text-4xl font-black tracking-tight text-neutral-900">
-          Bienvenido, <span className="gradient-text-crayola">Admin</span>
-        </h1>
-        <p className="text-neutral-500 font-semibold mt-1">Aquí tienes un resumen detallado del rendimiento de tu catálogo público.</p>
+    <div className="space-y-8">
+      {/* Header */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="text-[11px] font-extrabold uppercase tracking-[0.2em] text-[#0077C8]">
+            Librería Crayola · Guanacaste
+          </span>
+          <h1 className="mt-1 text-3xl font-black tracking-tight text-neutral-900 sm:text-4xl">
+            Panel de Control
+          </h1>
+          <p className="mt-1 text-sm font-medium text-neutral-500">
+            Resumen en tiempo real del catálogo web, productos por aprobar y actividad de clientes.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2.5">
+          {statsData.pendingWithPhoto > 0 && (
+            <Link
+              href="/admin/products?status=pendientes_foto"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#D9007B] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all hover:bg-[#b80068]"
+            >
+              <ImagePlus className="h-4 w-4" />
+              <span>Aprobar {statsData.pendingWithPhoto} productos con foto</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+          )}
+          <Link
+            href="/admin/products"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#0F243E] px-4 py-2.5 text-xs font-extrabold text-white shadow-sm transition-all hover:bg-[#17365d]"
+          >
+            <Package className="h-4 w-4" />
+            <span>Gestionar inventario</span>
+          </Link>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        {stats.map((stat) => (
-          <div key={stat.label} className="p-6 bg-white border border-neutral-200/60 rounded-3xl shadow-sm hover:shadow-md transition-all duration-300 flex items-center gap-4 relative overflow-hidden group">
-            <div className={`p-4 rounded-2xl bg-gradient-to-br border ${stat.bg} ${stat.color} flex items-center justify-center transition-transform duration-300 group-hover:scale-105`}>
-              <stat.icon className="h-6 w-6" />
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+        {primaryStats.map((stat) => {
+          const content = (
+            <div
+              className={`group flex h-full items-start justify-between rounded-2xl border border-neutral-200/80 border-t-4 ${stat.accent} bg-white p-5 shadow-xs transition-all hover:shadow-md`}
+            >
+              <div>
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-neutral-400">
+                  {stat.label}
+                </p>
+                <p className="mt-2 text-3xl font-black tracking-tight text-neutral-900">
+                  {stat.value.toLocaleString('es-CR')}
+                </p>
+                <p className="mt-1.5 text-xs font-semibold text-neutral-500">{stat.sub}</p>
+              </div>
+              <div
+                className={`flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl ${stat.iconBg}`}
+              >
+                <stat.icon className="h-5 w-5" />
+              </div>
             </div>
-            <div>
-              <p className="text-xs font-black text-neutral-400 uppercase tracking-wider">{stat.label}</p>
-              <p className="text-3xl font-black text-neutral-900 mt-1">{stat.value}</p>
-            </div>
-          </div>
-        ))}
+          );
+
+          return stat.href ? (
+            <Link key={stat.label} href={stat.href} className="block">
+              {content}
+            </Link>
+          ) : (
+            <div key={stat.label}>{content}</div>
+          );
+        })}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        {/* Popular Products */}
-        <div className="p-8 bg-white border border-neutral-200/60 rounded-[32px] shadow-sm">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-neutral-100">
-            <div>
-              <h3 className="text-lg font-black text-neutral-900">Productos Populares</h3>
-              <p className="text-xs text-neutral-400 font-bold mt-0.5">Productos con mayor número de vistas</p>
+      {/* Operational Info: Verified Schedules + Holiday Notice + Catalog Summary */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-xs">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#0077C8]" />
+              <h3 className="text-sm font-black text-neutral-900">Sucursal Liberia</h3>
             </div>
-            <div className="h-10 w-10 rounded-xl bg-neutral-50 flex items-center justify-center border border-neutral-100 text-neutral-400">
-              <TrendingUp className="h-5 w-5" />
+            <span className="rounded-lg bg-[#0077C8]/10 px-2.5 py-1 font-mono text-xs font-extrabold text-[#0077C8]">
+              8446-6444
+            </span>
+          </div>
+          <div className="space-y-1.5 text-xs font-semibold text-neutral-600">
+            <div className="flex items-start gap-2">
+              <Clock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-400" />
+              <div>
+                <p className="text-neutral-900">Lunes a Viernes</p>
+                <p>8:00 a.m. – 12:00 m.d. y 1:00 p.m. – 6:00 p.m.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2 pt-1">
+              <Clock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-400" />
+              <div>
+                <p className="text-neutral-900">Sábados</p>
+                <p>8:00 a.m. – 12:00 m.d. y 1:00 p.m. – 5:00 p.m.</p>
+              </div>
             </div>
           </div>
-          <div className="space-y-5">
+        </div>
+
+        <div className="rounded-2xl border border-neutral-200/80 bg-white p-5 shadow-xs">
+          <div className="mb-3 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-[#D9007B]" />
+              <h3 className="text-sm font-black text-neutral-900">Sucursal Bagaces</h3>
+            </div>
+            <span className="rounded-lg bg-[#D9007B]/10 px-2.5 py-1 font-mono text-xs font-extrabold text-[#D9007B]">
+              8617-9090
+            </span>
+          </div>
+          <div className="space-y-1.5 text-xs font-semibold text-neutral-600">
+            <div className="flex items-start gap-2">
+              <Clock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-400" />
+              <div>
+                <p className="text-neutral-900">Lunes a Viernes (Horario corrido)</p>
+                <p>7:30 a.m. – 6:00 p.m.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-2 pt-1">
+              <Clock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-400" />
+              <div>
+                <p className="text-neutral-900">Sábados</p>
+                <p>8:00 a.m. – 12:00 m.d. y 1:00 p.m. – 5:00 p.m.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-2xl border border-[#0F243E]/15 bg-[#0F243E] p-5 text-white shadow-xs">
+          <div className="mb-2.5 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-[#FACC15]" />
+              <h3 className="text-sm font-black">Horario Especial Fin de Año</h3>
+            </div>
+            <span className="rounded-md bg-[#FACC15] px-2 py-0.5 text-[10px] font-black uppercase text-[#0F243E]">
+              Activo en Web
+            </span>
+          </div>
+          <p className="text-xs font-semibold leading-relaxed text-slate-200">
+            <strong className="text-[#FACC15]">Jueves 31 de diciembre:</strong> cerramos al mediodía (12:00 m.d.) en ambas sucursales. Reabrimos el <strong className="text-white">lunes 4 de enero</strong>.
+          </p>
+          <div className="mt-3.5 flex items-center gap-4 border-t border-white/10 pt-3 text-[11px] font-bold text-slate-300">
+            <span className="flex items-center gap-1">
+              <Star className="h-3.5 w-3.5 text-[#FACC15]" />
+              {statsData.featuredProducts} destacados
+            </span>
+            <span>{statsData.categoriesCount} categorías</span>
+            <span>{statsData.brandsCount} marcas</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Popular Products & Recent Activity */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <div className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs">
+          <div className="mb-5 flex items-center justify-between border-b border-neutral-100 pb-4">
+            <div>
+              <h3 className="text-base font-black text-neutral-900">Productos más vistos</h3>
+              <p className="text-xs font-semibold text-neutral-400">
+                Top 5 en el catálogo público
+              </p>
+            </div>
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-50 text-neutral-400">
+              <TrendingUp className="h-4 w-4" />
+            </div>
+          </div>
+
+          <div className="space-y-3">
             {popular.length === 0 ? (
-              <p className="text-sm text-neutral-400 font-bold text-center py-6">No hay suficientes datos aún.</p>
+              <p className="py-8 text-center text-sm font-semibold text-neutral-400">
+                No hay suficientes datos de vistas aún.
+              </p>
             ) : (
               popular.map((item, i) => (
-                <div key={i} className="flex items-center gap-4 p-3 rounded-2xl hover:bg-neutral-50/70 transition-colors group">
-                  <div className="h-10 w-10 rounded-xl bg-neutral-100 flex items-center justify-center font-black text-neutral-400 group-hover:bg-primary/10 group-hover:text-primary transition-colors">
+                <div
+                  key={i}
+                  className="flex items-center gap-3.5 rounded-xl p-2.5 transition-colors hover:bg-neutral-50"
+                >
+                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#0F243E]/5 text-sm font-black text-[#0F243E]">
                     {i + 1}
                   </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-extrabold text-neutral-800 truncate">{item.name}</p>
-                    <p className="text-xs text-neutral-400 font-bold mt-0.5">{item.category}</p>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-bold text-neutral-900">{item.name}</p>
+                    <p className="text-xs font-semibold text-neutral-400">{item.category}</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-black text-neutral-900">{item.count}</p>
-                    <p className="text-[10px] text-neutral-400 font-black uppercase tracking-wider">vistas</p>
+                    <p className="text-sm font-black text-neutral-900">{item.count}</p>
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+                      vistas
+                    </p>
                   </div>
                 </div>
               ))
@@ -100,48 +308,68 @@ export default function AdminDashboard() {
           </div>
         </div>
 
-        {/* Recent Activity */}
-        <div className="p-8 bg-white border border-neutral-200/60 rounded-[32px] shadow-sm">
-          <div className="flex items-center justify-between mb-8 pb-4 border-b border-neutral-100">
+        <div className="rounded-2xl border border-neutral-200/80 bg-white p-6 shadow-xs">
+          <div className="mb-5 flex items-center justify-between border-b border-neutral-100 pb-4">
             <div>
-              <h3 className="text-lg font-black text-neutral-900">Actividad Reciente</h3>
-              <p className="text-xs text-neutral-400 font-bold mt-0.5">Eventos en tiempo real en la web</p>
+              <h3 className="text-base font-black text-neutral-900">Actividad reciente</h3>
+              <p className="text-xs font-semibold text-neutral-400">
+                Últimas interacciones en libreriacrayolacr.com
+              </p>
             </div>
-            <div className="h-10 w-10 rounded-xl bg-neutral-50 flex items-center justify-center border border-neutral-100 text-neutral-400">
-              <Users className="h-5 w-5" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-neutral-50 text-neutral-400">
+              <Users className="h-4 w-4" />
             </div>
           </div>
-          <div className="space-y-6">
-             {recent.length === 0 ? (
-               <p className="text-sm text-neutral-400 font-bold text-center py-6">No hay actividad reciente.</p>
-             ) : (
-               recent.map((item, i) => {
-                 const bgMap: Record<string, string> = { 
-                   view_product: 'bg-blue-500 ring-blue-100', 
-                   add_to_cart: 'bg-purple-500 ring-purple-100', 
-                   send_whatsapp: 'bg-emerald-500 ring-emerald-100' 
-                 };
-                 const textMap: Record<string, string> = { 
-                   view_product: `Vio producto "${item.products?.name || '...'}"`, 
-                   add_to_cart: `Agregó "${item.products?.name || '...'}" al carrito`, 
-                   send_whatsapp: 'Inició cotización de WhatsApp' 
-                 };
-                 const date = new Date(item.created_at);
-                 const timeString = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
 
-                 return (
-                   <div key={i} className="flex gap-4 p-2 rounded-2xl hover:bg-neutral-50/50 transition-colors">
-                      <div className="relative mt-1.5">
-                        <div className={`h-2.5 w-2.5 rounded-full ${bgMap[item.event_type] || 'bg-gray-500 ring-gray-100'} ring-4`} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold text-neutral-800 leading-tight truncate">{textMap[item.event_type] || 'Acción desconocida'}</p>
-                        <p className="text-[10px] text-neutral-400 font-bold mt-1 uppercase tracking-wider">{date.toLocaleDateString()} a las {timeString}</p>
-                      </div>
-                   </div>
-                 );
-               })
-             )}
+          <div className="space-y-4">
+            {recent.length === 0 ? (
+              <p className="py-8 text-center text-sm font-semibold text-neutral-400">
+                No hay actividad reciente registrada.
+              </p>
+            ) : (
+              recent.map((item, i) => {
+                const bgMap: Record<string, string> = {
+                  view_product: 'bg-[#0077C8] ring-[#0077C8]/15',
+                  add_to_cart: 'bg-[#D9007B] ring-[#D9007B]/15',
+                  send_whatsapp: 'bg-emerald-500 ring-emerald-100',
+                };
+                const textMap: Record<string, string> = {
+                  view_product: `Vio "${item.products?.name || 'producto'}"`,
+                  add_to_cart: `Agregó "${item.products?.name || 'producto'}" al carrito`,
+                  send_whatsapp: 'Inició cotización por WhatsApp',
+                };
+                const date = new Date(item.created_at);
+                const formatted = date.toLocaleString('es-CR', {
+                  day: '2-digit',
+                  month: 'short',
+                  hour: '2-digit',
+                  minute: '2-digit',
+                });
+
+                return (
+                  <div
+                    key={i}
+                    className="flex items-start gap-3.5 rounded-xl p-2 transition-colors hover:bg-neutral-50"
+                  >
+                    <div className="mt-1.5">
+                      <div
+                        className={`h-2.5 w-2.5 rounded-full ring-4 ${
+                          bgMap[item.event_type] || 'bg-neutral-400 ring-neutral-100'
+                        }`}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-bold text-neutral-800">
+                        {textMap[item.event_type] || 'Actividad en sitio'}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wide text-neutral-400">
+                        {formatted}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
