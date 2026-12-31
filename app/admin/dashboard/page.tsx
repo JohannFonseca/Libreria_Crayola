@@ -225,7 +225,7 @@ export default function AdminDashboard() {
             <div className="flex items-start gap-2">
               <Clock className="mt-0.5 h-3.5 w-3.5 flex-shrink-0 text-neutral-400" />
               <div>
-                <p className="text-neutral-900">Lunes a Viernes (Horario corrido)</p>
+                <p className="text-neutral-900">Lunes a Viernes (Horario continuo)</p>
                 <p>7:30 a.m. – 6:00 p.m.</p>
               </div>
             </div>
